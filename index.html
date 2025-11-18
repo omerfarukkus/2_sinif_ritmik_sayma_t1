@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2. Sınıf Ritmik Sayma Testi</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Quicksand -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            /* Görseldeki gibi bir grid arka plan */
+            background-color: #f0f4f8;
+            background-image:
+                linear-gradient(rgba(17, 24, 39, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(17, 24, 39, 0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        /* Seçeneklerin A, B, C etiketleri için renkler */
+        .option-label-a { background-color: #f59e0b; } /* Amber */
+        .option-label-b { background-color: #3b82f6; } /* Blue */
+        .option-label-c { background-color: #ec4899; } /* Pink */
+
+        /* Cevap durumları için stiller */
+        .correct {
+            background-color: #dcfce7 !important; /* Green-100 */
+            border-color: #22c55e !important; /* Green-500 */
+        }
+        .incorrect {
+            background-color: #fee2e2 !important; /* Red-100 */
+            border-color: #ef4444 !important; /* Red-500 */
+        }
+        /* Canların (kalemler) kaybolma animasyonu */
+        .life-lost {
+            opacity: 0.2;
+            transform: scale(0.8);
+            transition: all 0.3s ease-out;
+        }
+        /* Gizli elementler için */
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <main id="quiz-container" class="w-full max-w-md bg-white shadow-2xl rounded-2xl p-6 md:p-8 transition-all duration-300 border-4 border-slate-700">
+        <!-- Üst Kısım: Canlar ve Soru Sayacı -->
+        <header class="flex justify-between items-center mb-6">
+            <!-- Canlar (Kalpler) -->
+            <div id="lives-container" class="flex space-x-2">
+                <!-- Kalp SVG Simgesi -->
+                <svg class="life-icon h-6 w-6 text-red-500 transition-all duration-300" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="m11.645 20.91-1.413-1.414A10.001 10.001 0 0 1 2.16 9.176c0-2.663 2.138-4.83 4.773-4.83 1.57 0 3.006.755 3.92 1.968.914-1.213 2.35-1.968 3.92-1.968 2.635 0 4.773 2.167 4.773 4.83 0 2.21-1.203 4.25-3.073 5.32l-1.414 1.414-7.429 7.429Z" />
+                </svg>
+                <svg class="life-icon h-6 w-6 text-red-500 transition-all duration-300" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="m11.645 20.91-1.413-1.414A10.001 10.001 0 0 1 2.16 9.176c0-2.663 2.138-4.83 4.773-4.83 1.57 0 3.006.755 3.92 1.968.914-1.213 2.35-1.968 3.92-1.968 2.635 0 4.773 2.167 4.773 4.83 0 2.21-1.203 4.25-3.073 5.32l-1.414 1.414-7.429 7.429Z" />
+                </svg>
+                <svg class="life-icon h-6 w-6 text-red-500 transition-all duration-300" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="m11.645 20.91-1.413-1.414A10.001 10.001 0 0 1 2.16 9.176c0-2.663 2.138-4.83 4.773-4.83 1.57 0 3.006.755 3.92 1.968.914-1.213 2.35-1.968 3.92-1.968 2.635 0 4.773 2.167 4.773 4.83 0 2.21-1.203 4.25-3.073 5.32l-1.414 1.414-7.429 7.429Z" />
+                </svg>
+                <svg class="life-icon h-6 w-6 text-red-500 transition-all duration-300" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="m11.645 20.91-1.413-1.414A10.001 10.001 0 0 1 2.16 9.176c0-2.663 2.138-4.83 4.773-4.83 1.57 0 3.006.755 3.92 1.968.914-1.213 2.35-1.968 3.92-1.968 2.635 0 4.773 2.167 4.773 4.83 0 2.21-1.203 4.25-3.073 5.32l-1.414 1.414-7.429 7.429Z" />
+                </svg>
+            </div>
+            <!-- Soru Sayacı -->
+            <div id="question-counter" class="bg-gray-800 text-white text-sm font-semibold px-4 py-1.5 rounded-full">
+                Soru 1/12
+            </div>
+        </header>
+
+        <!-- Soru Metni -->
+        <div id="question-text" class="text-center text-2xl md:text-3xl font-bold text-gray-900 my-8 min-h-[100px]">
+            Soru yükleniyor...
+        </div>
+
+        <!-- Seçenekler -->
+        <div id="options-container" class="space-y-4 relative">
+            <button class="option-btn flex items-center w-full p-4 bg-white border-2 border-gray-200 rounded-xl transition-all duration-200 hover:bg-gray-50">
+                <span class="option-label option-label-a text-white font-bold text-xl w-10 h-10 flex items-center justify-center rounded-lg mr-4">A</span>
+                <span class="option-text text-lg font-semibold text-gray-800">Seçenek A</span>
+            </button>
+            <button class="option-btn flex items-center w-full p-4 bg-white border-2 border-gray-200 rounded-xl transition-all duration-200 hover:bg-gray-50">
+                <span class="option-label option-label-b text-white font-bold text-xl w-10 h-10 flex items-center justify-center rounded-lg mr-4">B</span>
+                <span class="option-text text-lg font-semibold text-gray-800">Seçenek B</span>
+            </button>
+            <button class="option-btn flex items-center w-full p-4 bg-white border-2 border-gray-200 rounded-xl transition-all duration-200 hover:bg-gray-50">
+                <span class="option-label option-label-c text-white font-bold text-xl w-10 h-10 flex items-center justify-center rounded-lg mr-4">C</span>
+                <span class="option-text text-lg font-semibold text-gray-800">Seçenek C</span>
+            </button>
+
+            <!-- Doğru/Yanlış Geri Bildirimi -->
+            <div id="feedback-correct" class="hidden absolute inset-0 flex items-center justify-center bg-green-500 bg-opacity-90 rounded-xl pointer-events-none">
+                <span class="text-white text-4xl font-bold tracking-wider">DOĞRU!</span>
+            </div>
+            <div id="feedback-incorrect" class="hidden absolute inset-0 flex items-center justify-center bg-red-500 bg-opacity-90 rounded-xl pointer-events-none">
+                <span class="text-white text-4xl font-bold tracking-wider">YANLIŞ!</span>
+            </div>
+        </div>
+    </main>
+
+    <!-- Sonuç Ekranı (Başlangıçta gizli) -->
+    <div id="result-container" class="hidden w-full max-w-md bg-white shadow-2xl rounded-2xl p-6 md:p-8 text-center">
+        <h2 id="result-title" class="text-3xl font-bold text-gray-900 mb-4">Test Bitti!</h2>
+        <p id="result-message" class="text-xl text-gray-700 mb-8">
+            Harika iş! 12 sorudan <span id="score-text" class="font-bold text-blue-600">0</span> tanesini doğru bildin.
+        </p>
+        <button id="restart-button" class="w-full bg-blue-600 text-white font-bold py-3 px-6 rounded-lg text-lg transition-all duration-200 hover:bg-blue-700 active:scale-95">
+            Yeniden Başla
+        </button>
+    </div>
+
+    <script>
+        // --- SORU VERİLERİ ---
+        const questions = [
+            {
+                question: "İleriye doğru ikişer sayarken 26'dan sonra hangi sayı gelir?",
+                options: [
+                    { text: "24", correct: false },
+                    { text: "28", correct: true },
+                    { text: "30", correct: false }
+                ]
+            },
+            {
+                question: "30'dan başlayıp geriye doğru beşer sayarken 15'ten sonra hangi sayıyı söyleriz?",
+                options: [
+                    { text: "20", correct: false },
+                    { text: "18", correct: false },
+                    { text: "10", correct: true }
+                ]
+            },
+            {
+                question: "Aşağıdaki seçeneklerin hangisinde geriye doğru dörder ritmik sayma bulunmaktadır?",
+                options: [
+                    { text: "2, 6, 10, 14", correct: false },
+                    { text: "4, 8, 12, 16", correct: false },
+                    { text: "48, 44, 40, 36", correct: true }
+                ]
+            },
+            {
+                question: "66'dan geriye doğru üçer sayarken 57'den sonra hangi sayıyı söyleriz?",
+                options: [
+                    { text: "54", correct: true },
+                    { text: "55", correct: false },
+                    { text: "56", correct: false }
+                ]
+            },
+            {
+                question: "21'den başlayıp ileriye doğru üçer ritmik sayarken aşağıdaki sayılardan hangisini söyleriz?",
+                options: [
+                    { text: "28", correct: false },
+                    { text: "32", correct: false },
+                    { text: "36", correct: true }
+                ]
+            },
+            {
+                question: "30'dan başlayarak 100'e kadar onar ritmik sayarsak aşağıdaki sayıların hangisini söylemeyiz?",
+                options: [
+                    { text: "60", correct: false },
+                    { text: "75", correct: true },
+                    { text: "80", correct: false }
+                ]
+            },
+            {
+                question: "24'ten geriye üçer ve dörder sayarken hangi sayıyı her iki saymada da söyleriz?",
+                options: [
+                    { text: "16", correct: false },
+                    { text: "15", correct: false },
+                    { text: "12", correct: true }
+                ]
+            },
+            {
+                question: "Beşer ritmik sayarken 45 sayısından bir önce ve bir sonra gelecek olan sayılar hangileridir?",
+                options: [
+                    { text: "40-48", correct: false },
+                    { text: "40-50", correct: true },
+                    { text: "42-50", correct: false }
+                ]
+            },
+            {
+                question: "Hangisi ikişer ve dörder sayarken saydığımız ortak bir sayıdır?",
+                options: [
+                    { text: "16", correct: true },
+                    { text: "14", correct: false },
+                    { text: "18", correct: false }
+                ]
+            },
+            {
+                question: "39'dan başlayarak ileri doğru 3'er ritmik sayma yaparken dördüncü sırada hangisini söyleriz?",
+                options: [
+                    { text: "45", correct: false },
+                    { text: "48", correct: false },
+                    { text: "51", correct: true }
+                ]
+            },
+            {
+                question: "Aşağıdakilerden verilen ritmik saymalardan hangisi geri üçer saymadır?",
+                options: [
+                    { text: "27-23-19-15", correct: false },
+                    { text: "44-40-36-32", correct: false },
+                    { text: "18-15-12-9", correct: true }
+                ]
+            },
+            {
+                question: "Aşağıdaki ritmik saymalardan hangisi yanlıştır?",
+                options: [
+                    { text: "5-8-12-14", correct: true },
+                    { text: "4-8-12-16", correct: false },
+                    { text: "7-9-11-13", correct: false }
+                ]
+            }
+        ];
+
+        // --- DOM ELEMENTLERİ ---
+        const quizContainer = document.getElementById('quiz-container');
+        const resultContainer = document.getElementById('result-container');
+        const questionCounter = document.getElementById('question-counter');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const optionButtons = document.querySelectorAll('.option-btn');
+        const livesContainer = document.getElementById('lives-container');
+        const lifeIcons = livesContainer.querySelectorAll('.life-icon');
+        const scoreText = document.getElementById('score-text');
+        const resultTitle = document.getElementById('result-title');
+        const resultMessage = document.getElementById('result-message');
+        const restartButton = document.getElementById('restart-button');
+        const feedbackCorrect = document.getElementById('feedback-correct');
+        const feedbackIncorrect = document.getElementById('feedback-incorrect');
+
+        // --- TESTİN DURUM DEĞİŞKENLERİ ---
+        let currentQuestionIndex = 0;
+        let lives = 4;
+        let score = 0;
+        let questionsAnswered = 0; // Sadece cevaplanan soru sayısını tutar
+        const totalQuestions = questions.length; // Otomatik olarak 12 olacak
+
+        // --- FONKSİYONLAR ---
+
+        /**
+         * Testi başlatır veya bir sonraki soruyu yükler
+         */
+        function loadQuestion() {
+            // Önceki soru stillerini temizle
+            resetButtonStyles();
+
+            // Geri bildirim yazılarını gizle
+            feedbackCorrect.classList.add('hidden');
+            feedbackIncorrect.classList.add('hidden');
+
+            // Geçerli soruyu al
+            const currentQuestion = questions[currentQuestionIndex];
+
+            // Soru metnini ve sayacını güncelle
+            questionCounter.textContent = `Soru ${questionsAnswered + 1}/${totalQuestions}`;
+            questionText.textContent = currentQuestion.question;
+
+            // Seçenekleri ayarla
+            optionButtons.forEach((button, index) => {
+                const option = currentQuestion.options[index];
+                button.querySelector('.option-text').textContent = option.text;
+                // Doğru cevabı belirlemek için 'data-correct' özelliği ekle
+                button.dataset.correct = option.correct;
+                // Butonları tekrar tıklanabilir yap
+                button.disabled = false;
+            });
+        }
+
+        /**
+         * Butonların 'correct' ve 'incorrect' stillerini temizler
+         */
+        function resetButtonStyles() {
+            optionButtons.forEach(button => {
+                button.classList.remove('correct', 'incorrect');
+            });
+        }
+
+        /**
+         * Bir seçenek seçildiğinde tetiklenir
+         */
+        function selectAnswer(e) {
+            // En yakın buton elementini bul
+            const selectedButton = e.target.closest('.option-btn');
+            if (!selectedButton || selectedButton.disabled) return; // Buton değilse veya zaten basılmışsa çık
+
+            // Tüm butonları devre dışı bırak
+            disableButtons();
+
+            // Cevaplanan soru sayısını artır
+            questionsAnswered++;
+
+            const isCorrect = selectedButton.dataset.correct === 'true';
+
+            if (isCorrect) {
+                // Cevap doğruysa
+                selectedButton.classList.add('correct');
+                feedbackCorrect.classList.remove('hidden'); // Doğru yazısını göster
+                score++;
+            } else {
+                // Cevap yanlışsa
+                selectedButton.classList.add('incorrect');
+                feedbackIncorrect.classList.remove('hidden'); // Yanlış yazısını göster
+                lives--;
+                updateLives();
+            }
+
+            // 1 saniye bekledikten sonra bir sonraki adıma geç
+            setTimeout(nextStep, 1000);
+        }
+
+        /**
+         * Can göstergesini günceller
+         */
+        function updateLives() {
+            // Kaybedilen can kadar kalemi 'life-lost' sınıfı ile işaretle
+            for (let i = 0; i < (4 - lives); i++) {
+                if (lifeIcons[3 - i]) { // Tersten başlayarak (sağdan sola)
+                    lifeIcons[3 - i].classList.add('life-lost');
+                }
+            }
+        }
+
+        /**
+         * Tüm seçenek butonlarını devre dışı bırakır
+         */
+        function disableButtons() {
+            optionButtons.forEach(button => {
+                button.disabled = true;
+            });
+        }
+
+        /**
+         * Bir sonraki soruyu yükler veya testi bitirir
+         */
+        function nextStep() {
+            currentQuestionIndex++; // Sonraki soruya geç
+
+            if (lives === 0) {
+                // Can bittiyse testi bitir
+                showResult(true);
+            } else if (currentQuestionIndex < totalQuestions) {
+                // Hala soru varsa bir sonrakini yükle
+                loadQuestion();
+            } else {
+                // Tüm sorular bittiyse testi bitir
+                showResult(false);
+            }
+        }
+
+        /**
+         * Sonuç ekranını gösterir
+         * @param {boolean} outOfLives - Can bittiği için mi test bitti?
+         */
+        function showResult(outOfLives) {
+            quizContainer.classList.add('hidden');
+            resultContainer.classList.remove('hidden');
+
+            scoreText.textContent = score;
+
+            if (outOfLives) {
+                resultTitle.textContent = "Canların Bitti!";
+                resultMessage.innerHTML = `Maalesef, tüm canlarını kullandın.<br>Toplamda <span class="font-bold text-blue-600">${score}</span> doğru cevabın var.`;
+            } else {
+                if(score === totalQuestions) {
+                    resultTitle.textContent = "Harikasın! 🎉";
+                    resultMessage.innerHTML = `Tebrikler! Tüm soruları doğru bildin! <br>Skorun: <span class="font-bold text-green-600">${score}/${totalQuestions}</span>`;
+                } else {
+                    resultTitle.textContent = "Test Bitti!";
+                    resultMessage.innerHTML = `Harika iş! <span class="font-bold text-blue-600">${totalQuestions}</span> sorudan <span class="font-bold text-blue-600">${score}</span> tanesini doğru bildin.`;
+                }
+            }
+        }
+
+        /**
+         * Testi yeniden başlatır
+         */
+        function restartQuiz() {
+            // Değişkenleri sıfırla
+            currentQuestionIndex = 0;
+            lives = 4;
+            score = 0;
+            questionsAnswered = 0;
+
+            // Can ikonlarını görünür yap
+            lifeIcons.forEach(icon => icon.classList.remove('life-lost'));
+
+            // Ekranları ayarla
+            resultContainer.classList.add('hidden');
+            quizContainer.classList.remove('hidden');
+
+            // İlk soruyu yükle
+            loadQuestion();
+        }
+
+        // --- OLAY DİNLEYİCİLERİ ---
+
+        // Seçenek butonlarına tıklama olayı
+        optionsContainer.addEventListener('click', selectAnswer);
+
+        // Yeniden başla butonuna tıklama olayı
+        restartButton.addEventListener('click', restartQuiz);
+
+        // --- TESTİ BAŞLAT ---
+        loadQuestion();
+    </script>
+
+</body>
+</html>
